@@ -34,6 +34,8 @@ HIDDEN]` packed group per window to preserve the batch-16 prefill schedule.
 The per-token `valid_tok` + `valid_shape` pattern still handles sequence-length
 variation inside each window.
 """
+import os
+
 import pypto.language as pl
 
 from config import (
@@ -52,7 +54,12 @@ LAYER_INTER_ROWS_DYN = D.layer_inter_rows
 PREFILL_TOKENS_DYN = pl.dynamic("PREFILL_TOKENS_DYN")
 
 BATCH_PAD = M.batch_pad
-MODEL_MAX_SEQ = M.max_seq
+# Decode already derives MAX_SEQ from PTO2_MANUAL_MAX_SEQ.  Prefill must use
+# the same compile-time value: the RoPE tensor annotation and the block-table
+# address arithmetic are part of the prefill ABI.  Keeping prefill at the
+# 4096-token source default while serving uploads a 32768-token RoPE table
+# lets startup succeed but can corrupt the device lane at a late chunk.
+MODEL_MAX_SEQ = int(os.environ.get("PTO2_MANUAL_MAX_SEQ", str(M.max_seq)))
 NUM_HEADS = M.num_heads
 NUM_KV_HEADS = M.num_kv_heads
 HEAD_DIM = M.head_dim
