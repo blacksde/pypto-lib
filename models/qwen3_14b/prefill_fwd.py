@@ -123,7 +123,13 @@ ATTN_PHASE_ACC_SCORE_ROWS = ATTN_PHASE_MICRO_GROUPS * ATTN_TOK_GROUP * TOTAL_Q_G
 ATTN_PHASE_ACC_STAT_ROWS = ATTN_PHASE_MICRO_GROUPS * ATTN_TOK_GROUP * TOTAL_Q_GROUPS * Q_HEAD_BATCH_PAD
 ATTN_PHASE_FINALIZE_WORK_ITEMS = ATTN_PHASE_MICRO_GROUPS * ATTN_TOK_GROUP * TOTAL_Q_GROUPS
 QKPV_PIPELINE_TOK_STEP = 1
-QKPV_PLAN_SB_BATCH = 1
+# Submit several 128-token context blocks in one plan/merge scope.  A value of
+# one creates one CORE_GROUP scope per context block; at 28K+ prompts that is
+# hundreds of scopes per token tile and can exhaust the device task/dependency
+# window before the worker reaches the next prefill chunk.  The partial buffers
+# below are sized by this constant, so the merge remains exact while reducing
+# scope count by 4x.  Keep this aligned with the generated artifact manifest.
+QKPV_PLAN_SB_BATCH = 4
 QKPV_PLAN_WORK_ITEMS = QKPV_PLAN_SB_BATCH * ATTN_PHASE_WORK_ITEMS
 QKPV_PARTIAL_SCORE_ROWS = QKPV_PLAN_SB_BATCH * ATTN_PHASE_ACC_SCORE_ROWS
 QKPV_PARTIAL_STAT_ROWS = QKPV_PLAN_SB_BATCH * ATTN_PHASE_ACC_STAT_ROWS
