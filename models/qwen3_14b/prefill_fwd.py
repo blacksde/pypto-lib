@@ -128,8 +128,8 @@ QKPV_PIPELINE_TOK_STEP = 1
 # hundreds of scopes per token tile and can exhaust the device task/dependency
 # window before the worker reaches the next prefill chunk.  The partial buffers
 # below are sized by this constant, so the merge remains exact while reducing
-# scope count by 4x.  Keep this aligned with the generated artifact manifest.
-QKPV_PLAN_SB_BATCH = 4
+# scope count by 8x.  Keep this aligned with the generated artifact manifest.
+QKPV_PLAN_SB_BATCH = 8
 QKPV_PLAN_WORK_ITEMS = QKPV_PLAN_SB_BATCH * ATTN_PHASE_WORK_ITEMS
 QKPV_PARTIAL_SCORE_ROWS = QKPV_PLAN_SB_BATCH * ATTN_PHASE_ACC_SCORE_ROWS
 QKPV_PARTIAL_STAT_ROWS = QKPV_PLAN_SB_BATCH * ATTN_PHASE_ACC_STAT_ROWS
